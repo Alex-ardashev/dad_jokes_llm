@@ -2,11 +2,11 @@
 
 [**Try the live demo**](https://huggingface.co/spaces/AlexonDmz/dad-jokes-llm) · [Download the adapter](https://huggingface.co/AlexonDmz/nemotron-dad-jokes) · [Open training in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Review the results](nemotron-results.json)
 
-Can fine-tuning teach a language model to write a better punchline? Enter a short English question in the demo. Compare the original NVIDIA Nemotron response with the response from the same model with a LoRA adapter.
+Enter a short question or select an example in the demo. Click **Create punchline** or press Enter to finish the joke with NVIDIA Nemotron, fine-tuned on 8,192 dad jokes.
 
 ## Interactive deployment
 
-The [Gradio app](space/app.py) loads one copy of the text model on Hugging Face ZeroGPU. It generates one reply with the adapter enabled and one with it disabled. Both use the same chat template, greedy decoding and a 40-token limit. The demo uses BF16 weights. The 4-bit training notebook can produce different answers.
+The [Gradio app](space/app.py) runs on Hugging Face ZeroGPU. Each request to `/punchline` generates one answer with the trained LoRA adapter enabled. The demo uses BF16 weights, greedy decoding and a 40-token limit. The 4-bit training notebook can produce different answers.
 
 The app does not save questions. Hugging Face processes requests and applies usage limits. Avoid entering private information. The training data comes from Reddit and responses can be offensive.
 

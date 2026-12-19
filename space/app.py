@@ -39,22 +39,15 @@ def encode(question):
 @torch.inference_mode()
 def generate(ids):
     inputs = torch.tensor([ids], device=model.device)
-
-    def complete():
-        out = model.generate(
-            inputs, attention_mask=torch.ones_like(inputs), max_new_tokens=40,
-            do_sample=False, use_cache=True, pad_token_id=tok.pad_token_id,
-            eos_token_id=[tok.eos_token_id, tok.convert_tokens_to_ids("<turn|>"), 50],
-        )
-        return tok.decode(out[0, len(ids):], skip_special_tokens=True).strip() or "No reply. Try another question."
-
-    tuned = complete()
-    with model.disable_adapter():
-        original = complete()
-    return tuned, original
+    out = model.generate(
+        inputs, attention_mask=torch.ones_like(inputs), max_new_tokens=40,
+        do_sample=False, use_cache=True, pad_token_id=tok.pad_token_id,
+        eos_token_id=[tok.eos_token_id, tok.convert_tokens_to_ids("<turn|>"), 50],
+    )
+    return tok.decode(out[0, len(ids):], skip_special_tokens=True).strip() or "No reply. Try another question."
 
 
-def compare(question):
+def punchline(question):
     return generate(encode(question))
 
 
@@ -66,8 +59,8 @@ CSS = """
 #mast p {font-size:16px;line-height:1.45;margin:0}
 #run {background:#ffc542; color:#211c15; font-weight:700; border:1px solid #d59a13}
 #run:hover {background:#ffda80}
-#tuned {border:2px solid #e8ad29}
-#tuned textarea, #original textarea {font: 21px/1.4 Georgia,serif}
+#answer {border:2px solid #e8ad29}
+#answer textarea {font: 21px/1.4 Georgia,serif}
 #notes {font-size:13px; margin-top:10px}
 """
 with gr.Blocks(title="Dad Joke Lab", analytics_enabled=False) as demo:
@@ -81,24 +74,23 @@ with gr.Blocks(title="Dad Joke Lab", analytics_enabled=False) as demo:
         <g fill="#281d11"><circle cx="34" cy="42" r="5"/><circle cx="66" cy="42" r="5"/>
         <path d="M50 61C34 48 30 73 15 62Q26 86 50 71Q74 86 85 62C70 73 66 48 50 61"/></g>
       </svg>
-      <div><h1>Dad Joke Lab</h1><p>One setup, two punchlines. Did fine-tuning make Nemotron funnier?</p></div>
+      <div><h1>Dad Joke Lab</h1><p>You ask the question. Nemotron writes the punchline.</p></div>
     </div>""")
-    setup = gr.Textbox(label="Your setup", value="Why couldn't the man fix his watch?",
+    setup = gr.Textbox(label="Your question", value="Why couldn't the man fix his watch?",
                        max_length=160, lines=1, max_lines=1)
     gr.Examples([["How much room do fungi need to grow?"],
                  ["What is it called when you have to pay to cough?"],
-                 ["Why did the bicycle fall over?"]], inputs=setup, label="Try a setup")
-    run = gr.Button("Compare punchlines", variant="primary", elem_id="run")
-    with gr.Row():
-        tuned_box = gr.Textbox(label="Fine-tuned · 8,192 jokes", lines=3, interactive=False, elem_id="tuned")
-        original_box = gr.Textbox(label="Original · Nemotron 3.5 Bolt", lines=3, interactive=False, elem_id="original")
-    gr.on([run.click, setup.submit], compare, setup, [tuned_box, original_box],
-          api_name="compare", concurrency_limit=1)
+                 ["Why did the bicycle fall over?"]], inputs=setup, label="Try a question")
+    run = gr.Button("Create punchline", variant="primary", elem_id="run")
+    answer = gr.Textbox(label="Punchline", lines=2, interactive=False, elem_id="answer")
+    gr.on([run.click, setup.submit], punchline, setup, answer,
+          api_name="punchline", concurrency_limit=1)
+    setup.change(None, outputs=answer, js="() => ['']")
     gr.Markdown(
         "[GitHub project](https://github.com/Alex-ardashev/dad_jokes_llm) · "
         "[Model adapter](https://huggingface.co/AlexonDmz/nemotron-dad-jokes) · "
         "[Test results](https://github.com/Alex-ardashev/dad_jokes_llm/blob/main/nemotron-results.json)"
-        "\n\nPublic demo. Keep personal information out of your setup. Replies can contain offensive material.",
+        "\n\nPublic demo. Keep personal information out of your question. Replies can contain offensive material.",
         elem_id="notes",
     )
 
