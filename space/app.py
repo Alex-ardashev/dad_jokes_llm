@@ -78,14 +78,17 @@ with gr.Blocks(title="Dad Joke Lab", analytics_enabled=False) as demo:
     </div>""")
     setup = gr.Textbox(label="Your question", value="Why couldn't the man fix his watch?",
                        max_length=160, lines=1, max_lines=1)
-    gr.Examples([["How much room do fungi need to grow?"],
-                 ["What is it called when you have to pay to cough?"],
-                 ["Why did the bicycle fall over?"]], inputs=setup, label="Try a question")
+    with gr.Row():
+        for question in ("How much room do fungi need to grow?",
+                         "What is it called when you have to pay to cough?",
+                         "Why did the bicycle fall over?"):
+            suggestion = gr.Button(question, size="sm")
+            suggestion.click(None, inputs=suggestion, outputs=setup, js="q => q")
     run = gr.Button("Create punchline", variant="primary", elem_id="run")
     answer = gr.Textbox(label="Punchline", lines=2, interactive=False, elem_id="answer")
-    gr.on([run.click, setup.submit], punchline, setup, answer,
-          api_name="punchline", concurrency_limit=1)
-    setup.change(None, outputs=answer, js="() => ['']")
+    request = gr.on([run.click, setup.submit], punchline, setup, answer,
+                    api_name="punchline", concurrency_limit=1)
+    setup.change(None, outputs=answer, js="() => ['']", cancels=[request])
     gr.Markdown(
         "[GitHub project](https://github.com/Alex-ardashev/dad_jokes_llm) · "
         "[Model adapter](https://huggingface.co/AlexonDmz/nemotron-dad-jokes) · "
