@@ -1,0 +1,36 @@
+{
+  "device": "mps",
+  "setups": [
+    "Why did the bicycle fall over?",
+    "What do you call a bear with no teeth?",
+    "Why did the computer go to the doctor?",
+    "Why did the tomato blush?",
+    "How does a penguin build its house?"
+  ],
+  "base": {
+    "uncached_s": 7.768,
+    "cached_s": 4.746,
+    "same_outputs": true,
+    "answers": [
+      "The bicycle fell over because it was not properly secured to the ground.",
+      "That's a classic joke, but it's actually a bit of a misnomer. A bear with no teeth is actually a bear with a large, protruding",
+      "The computer went to the doctor because it was experiencing a problem that required immediate attention. The doctor, a skilled and experienced doctor, was able to diagnose the issue",
+      "The tomato blush is a common phenomenon that occurs when a person's skin is exposed to the sun for an extended period, often during the summer months. The",
+      "Penguins are amazing creatures, and their homes are just as fascinating as their amazing penguins. They build their houses using mud, sand, and other materials found in"
+    ],
+    "loss": 6.448869271241417
+  },
+  "merged": {
+    "uncached_s": 1.35,
+    "cached_s": 1.061,
+    "same_outputs": true,
+    "answers": [
+      "Because it was too heavy",
+      "A bear with no teeth",
+      "Because it was too busy",
+      "Because it was too sweet",
+      "He builds a nest with his feathers and his feathers and his feathers"
+    ],
+    "loss": 4.027977602611217
+  }
+}

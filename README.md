@@ -1,0 +1,60 @@
+# Can a small language model learn to finish a dad joke?
+
+[Open the tutorial in Google Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb) · [Inspect all five comparisons](results.json)
+
+I gave SmolLM2 a joke setup and trained it to predict the punchline. The adapted model learned to give shorter answers. Its wordplay still needs work.
+
+> **Why did the bicycle fall over?**<br>
+> Base model — The bicycle fell over because it was not properly secured to the ground.<br>
+> LoRA — Because it was too heavy
+
+The familiar pun is “two-tired.” Neither model found it.
+
+## Experiment
+
+| Measure | Base | Merged LoRA |
+|---|---:|---:|
+| Test loss per target token, lower is better | 6.449 | 4.028 |
+| Trainable parameters during this run | 0 | 460,800 |
+
+On Apple MPS, the merged model took 1.350 seconds without caching and 1.061 seconds with caching for the five prompts. Both modes gave the same answers. These are medians of three runs after warm-up. Compare cache modes within one model. The two models generate different numbers of tokens.
+
+The test set contains 96 examples. The score is mean cross-entropy in natural log units over punchlines and end tokens. A lower score means the model gave the reference tokens higher probability on average. Many punchlines can fit the same setup. This metric cannot measure humor.
+
+The five prompts in the comparison are illustrative. Familiar jokes may occur in pretraining or in similar forms in the training data. For a stronger evaluation, collect new setups and ask reviewers to rate anonymous pairs for relevance, wordplay, and repetition. Randomize the answer order.
+
+## Follow the pipeline
+
+1. **Prepare the data.** [train.py](train.py) downloads [shuttie/dadjokes](https://huggingface.co/datasets/shuttie/dadjokes), derived from Oktay Ozturk’s Reddit Dad Jokes. It samples the test split first. It excludes normalized matches for either setup or answer when it selects 512 training pairs. The question filter limits the range of jokes. Reddit content can be offensive.
+2. **Inspect tokenization.** [model.py](model.py) uses the chat template from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct). The input limit for training is 64 tokens including the answer. The label mask excludes the prompt and padding. Otherwise, prompt tokens could dominate the score.
+3. **Train the adapter.** LoRA adds two small matrices to each query and value projection. Only 0.34% of parameters change. Rank is 8 and alpha is 16. One epoch takes 64 updates with batch size 8, AdamW, learning rate 0.0005, and seed 42. The base model fits in memory at full precision. QLoRA is an optional follow-up for a larger model with quantized weights.
+4. **Evaluate.** [compare.py](compare.py) loads the saved adapter and merges it into the base model. Both models use greedy decoding with a limit of 32 new tokens. The same test examples and masks apply to both.
+5. **Serve.** [app.py](app.py) merges once at startup and uses a key and value cache during generation. The API accepts one setup per request and processes one generation at a time.
+
+## Run locally
+
+Use Python 3.11. The first run downloads public files from Hugging Face. No token is required. The scripts select CUDA, Apple MPS, or CPU in that order.
+
+```sh
+git clone https://github.com/Alex-ardashev/dad_jokes_llm.git
+cd dad_jokes_llm
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app:app --host 127.0.0.1 --port 8765
+```
+
+Open [the local API](http://127.0.0.1:8765/docs) and select **GET /joke**. Or use a second terminal.
+
+```sh
+curl -G --data-urlencode 'setup=Why did the bicycle fall over?' http://127.0.0.1:8765/joke
+```
+
+Stop the server with Ctrl+C. To reproduce the experiment, run the commands below in the same environment. Training replaces the local adapter files. The notebook saves a separate copy in `my_adapter/`.
+
+```sh
+python train.py
+python compare.py > new-results.json
+```
+
+The recorded run used Apple MPS. Hardware and library versions can change the results. Colab uses its installed PyTorch build. Check the runtime cost before you connect.
