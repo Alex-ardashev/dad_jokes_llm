@@ -1,17 +1,17 @@
 # Can a small language model learn to finish a dad joke?
 
-[Open QLoRA in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb)
+[Open NVIDIA Nemotron QLoRA in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb)
 
-## Qwen2.5-7B experiment
+## NVIDIA Nemotron 3.5 Bolt E2B experiment
 
-The GPU notebook trains [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The Qwen results are pending.
+The GPU notebook trains the text model from [NVIDIA Nemotron 3.5 Bolt E2B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The notebook disables thinking and scores only the punchline and end-of-turn token. Full GPU results are pending.
 
-1. Select an L4 GPU if available. Enter the current compute unit rate and a planning budget. Start with 20 units out of 200.
+1. Start a fresh session with an L4 or A100. The notebook requires native BF16 support. Enter the current compute unit rate and a planning budget. Start with 20 units out of 200.
 2. Run through cell 9. The first 10 updates estimate the cost of 512 updates. The estimate excludes startup before cell 2 and idle time after the report. It cannot stop Colab billing.
 3. Continue in cell 10 if the estimate fits. The notebook keeps the adapter with the lowest validation loss at the scheduled checks.
-4. Rate eight pairs in cells 11 and 12. Download the ZIP and disconnect the runtime. Load the adapter with the same Qwen model and chat template.
+4. Rate eight pairs in cells 11 and 12. Download the ZIP and disconnect the runtime. Load the adapter with the same NVIDIA model and chat template.
 
-Compare Qwen against its own baseline. The starter uses a different tokenizer and test sample. Its loss values are not directly comparable.
+The [previous Qwen notebook](qwen.ipynb) is available for comparison. Compare each adapter against its own base model. The starter uses a different tokenizer and test sample. Its loss values are not directly comparable.
 
 ## SmolLM2 starter and local API
 
