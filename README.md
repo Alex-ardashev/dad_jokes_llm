@@ -6,9 +6,9 @@ Enter a short question or select an example in the demo. Click **Create punchlin
 
 ## Interactive deployment
 
-The [Gradio app](space/app.py) runs on Hugging Face ZeroGPU. Each request to `/punchline` generates one answer with the trained LoRA adapter enabled. The demo uses BF16 weights, greedy decoding and a 40-token limit. The 4-bit training notebook can produce different answers.
+The [Gradio app](space/app.py) runs on Hugging Face ZeroGPU. Each request to `/punchline` generates one answer with the trained LoRA adapter enabled. The demo uses BF16 weights, randomized sampling and a 40-token limit. Click again for a different punchline. The 4-bit training notebook can produce different answers.
 
-The app does not save questions. Hugging Face processes requests and applies usage limits. Avoid entering private information. The training data comes from Reddit and responses can be offensive.
+The app checks up to eight candidates against the last 20 answers in the current session. It ignores case, spaces and punctuation. If all candidates repeat, it asks for another try. The app does not save questions. Hugging Face processes requests and applies usage limits. Avoid entering private information. The training data comes from Reddit and responses can be offensive.
 
 To reproduce the deployment, copy the contents of [space/](space/) to a Gradio Space with Python 3.12 and ZeroGPU. The code pins the base model and adapter revisions. Both are public. No Hugging Face token is required to load them.
 

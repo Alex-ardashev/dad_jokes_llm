@@ -1,3 +1,5 @@
+import secrets
+
 import spaces
 import gradio as gr
 import torch
@@ -35,20 +37,35 @@ def encode(question):
     return ids
 
 
+def key(text):
+    return "".join(c for c in text.casefold() if c.isalnum())
+
+
 @spaces.GPU(duration=30)
 @torch.inference_mode()
-def generate(ids):
+def generate(ids, recent):
+    # ZeroGPU can start requests from the same random state.
+    torch.manual_seed(secrets.randbits(63))
     inputs = torch.tensor([ids], device=model.device)
-    out = model.generate(
-        inputs, attention_mask=torch.ones_like(inputs), max_new_tokens=40,
-        do_sample=False, use_cache=True, pad_token_id=tok.pad_token_id,
-        eos_token_id=[tok.eos_token_id, tok.convert_tokens_to_ids("<turn|>"), 50],
-    )
-    return tok.decode(out[0, len(ids):], skip_special_tokens=True).strip() or "No reply. Try another question."
+    for temperature in (0.9, 1.15):
+        outputs = model.generate(
+            inputs, attention_mask=torch.ones_like(inputs), max_new_tokens=40,
+            do_sample=True, temperature=temperature, top_p=0.95, num_return_sequences=4,
+            use_cache=True, pad_token_id=tok.pad_token_id,
+            eos_token_id=[tok.eos_token_id, tok.convert_tokens_to_ids("<turn|>"), 50],
+        )
+        for text in tok.batch_decode(outputs[:, len(ids):], skip_special_tokens=True):
+            candidate = key(text)
+            if candidate and candidate not in recent:
+                return text.strip()
+    return None
 
 
-def punchline(question):
-    return generate(encode(question))
+def punchline(question, recent):
+    text = generate(encode(question), recent)
+    if not text:
+        raise gr.Error("No new punchline this time. Try again or change the question.")
+    return text, recent[-19:] + [key(text)]
 
 
 CSS = """
@@ -74,7 +91,7 @@ with gr.Blocks(title="Dad Joke Lab", analytics_enabled=False) as demo:
         <g fill="#281d11"><circle cx="34" cy="42" r="5"/><circle cx="66" cy="42" r="5"/>
         <path d="M50 61C34 48 30 73 15 62Q26 86 50 71Q74 86 85 62C70 73 66 48 50 61"/></g>
       </svg>
-      <div><h1>Dad Joke Lab</h1><p>You ask the question. Nemotron writes the punchline.</p></div>
+      <div><h1>Dad Joke Lab</h1><p>Ask a question. Click again for a different punchline.</p></div>
     </div>""")
     setup = gr.Textbox(label="Your question", value="Why couldn't the man fix his watch?",
                        max_length=160, lines=1, max_lines=1)
@@ -86,7 +103,8 @@ with gr.Blocks(title="Dad Joke Lab", analytics_enabled=False) as demo:
             suggestion.click(None, inputs=suggestion, outputs=setup, js="q => q")
     run = gr.Button("Create punchline", variant="primary", elem_id="run")
     answer = gr.Textbox(label="Punchline", lines=2, interactive=False, elem_id="answer")
-    request = gr.on([run.click, setup.submit], punchline, setup, answer,
+    recent = gr.State([], time_to_live=3600)
+    request = gr.on([run.click, setup.submit], punchline, [setup, recent], [answer, recent],
                     api_name="punchline", concurrency_limit=1)
     setup.change(None, outputs=answer, js="() => ['']", cancels=[request])
     gr.Markdown(
