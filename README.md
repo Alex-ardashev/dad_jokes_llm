@@ -4,7 +4,25 @@
 
 ## NVIDIA Nemotron 3.5 Bolt E2B experiment
 
-The GPU notebook trains the text model from [NVIDIA Nemotron 3.5 Bolt E2B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The notebook disables thinking and scores only the punchline and end-of-turn token. Full GPU results are pending.
+The GPU notebook trains the text model from [NVIDIA Nemotron 3.5 Bolt E2B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The notebook disables thinking and scores only the punchline and end-of-turn token.
+
+### Results
+
+One epoch on an NVIDIA L4 took 512 optimizer updates. The adapter trained 24,158,208 parameters (0.52% of the text model with adapters). The notebook estimated 1.42 Colab compute units from budget entry through evaluation. This excludes setup and file transfer.
+
+| Validation step | 128 | 256 | 384 | 512 |
+| --- | ---: | ---: | ---: | ---: |
+| Validation loss | 3.172 | 3.045 | 3.027 | 2.940 |
+
+The final checkpoint had the lowest validation loss. **Test loss fell from 6.473 to 2.931** on the same 128 setups.
+
+> **What is it called when you have to pay to cough?**<br>
+> Base model — A cough-trol!<br>
+> Adapted model — A cough fee
+
+The adapter also produced weak answers such as “In a ant-room” for “Where do ants live?” The [eight comparisons and run metadata](nemotron-results.json) contain no reviewer votes. The loss reduction shows a better fit to reference text. Humor quality remains unverified.
+
+### Reproduce the experiment
 
 1. Start a fresh session with an L4 or A100. The notebook requires native BF16 support. Enter the current compute unit rate and a planning budget. Start with 20 units out of 200.
 2. Run through cell 9. The first 10 updates estimate the cost of 512 updates. The estimate excludes startup before cell 2 and idle time after the report. It cannot stop Colab billing.

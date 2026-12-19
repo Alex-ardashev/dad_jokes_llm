@@ -1,0 +1,65 @@
+{
+  "model": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+  "revision": "a72c56a64fbff24246ca8ffb44e7e445c1d08631",
+  "dataset_revision": "6e7d1330cafd54d51dca0dbab2224f64a6f275b4",
+  "seed": 42,
+  "enable_thinking": false,
+  "train_size": 8192,
+  "peak_gib": 7.994365692138672,
+  "gpu": "NVIDIA L4",
+  "step": 512,
+  "base_loss": 6.4725840117280615,
+  "tuned_loss": 2.930634543779212,
+  "pairs": [
+    {
+      "question": "Where do ants live",
+      "A": "In a ant-room",
+      "B": "They live in a anthill!",
+      "tuned": "A"
+    },
+    {
+      "question": "What do u call a dwarf who talks to the dead and is wanted by the police",
+      "A": "A dwarf of the dead",
+      "B": "A poltergeist!",
+      "tuned": "A"
+    },
+    {
+      "question": "What is it called when you have to pay to cough",
+      "A": "A cough-trol!",
+      "B": "A cough fee",
+      "tuned": "B"
+    },
+    {
+      "question": "What do you call someone who's job is to search for shredded cheese",
+      "A": "A cheese-ser",
+      "B": "A cheezy detective!",
+      "tuned": "A"
+    },
+    {
+      "question": "What's the difference between a kleptomaniac and a literalist",
+      "A": "One steals things and the other steals words",
+      "B": "He's always *word* for it!",
+      "tuned": "A"
+    },
+    {
+      "question": "Why are there no capital numbers",
+      "A": "Because they're all lowercase",
+      "B": "'Cause they're all lowercase!",
+      "tuned": "A"
+    },
+    {
+      "question": "Why couldn't the man fix his watch",
+      "A": "He didn't have the right time",
+      "B": "It was a time-out.",
+      "tuned": "A"
+    },
+    {
+      "question": "How much room do fungi need to grow",
+      "A": "A mushroom",
+      "B": "They need a *spore* of space!",
+      "tuned": "A"
+    }
+  ],
+  "votes": "",
+  "estimated_units": 1.4241983773676752
+}
