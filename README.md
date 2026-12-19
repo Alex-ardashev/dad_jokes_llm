@@ -1,10 +1,22 @@
-# Can a small language model learn to finish a dad joke?
+# Dad Joke Lab
 
-[Open NVIDIA Nemotron QLoRA in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb)
+[**Try the live demo**](https://huggingface.co/spaces/AlexonDmz/dad-jokes-llm) · [Download the adapter](https://huggingface.co/AlexonDmz/nemotron-dad-jokes) · [Open training in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Review the results](nemotron-results.json)
+
+Can fine-tuning teach a language model to write a better punchline? Enter a short English question in the demo. Compare the original NVIDIA Nemotron response with the response from the same model with a LoRA adapter.
+
+## Interactive deployment
+
+The [Gradio app](space/app.py) loads one copy of the text model on Hugging Face ZeroGPU. It generates one reply with the adapter enabled and one with it disabled. Both use the same chat template, greedy decoding and a 40-token limit. The demo uses BF16 weights. The 4-bit training notebook can produce different answers.
+
+The app does not save questions. Hugging Face processes requests and applies usage limits. Avoid entering private information. The training data comes from Reddit and responses can be offensive.
+
+To reproduce the deployment, copy the contents of [space/](space/) to a Gradio Space with Python 3.12 and ZeroGPU. The code pins the base model and adapter revisions. Both are public. No Hugging Face token is required to load them.
 
 ## NVIDIA Nemotron 3.5 Bolt E2B experiment
 
-The GPU notebook trains the text model from [NVIDIA Nemotron 3.5 Bolt E2B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The notebook disables thinking and scores only the punchline and end-of-turn token.
+The [training notebook](train.ipynb) trains the text model from [NVIDIA Nemotron 3.5 Bolt E2B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). The source is [shuttie/dadjokes](https://huggingface.co/datasets/shuttie/dadjokes). After filtering and deduplication, the experiment uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The notebook disables thinking and scores only the punchline and end-of-turn token.
+
+The LoRA configuration uses rank 16, alpha 32 and 5% dropout on attention and feed-forward projections. The optimizer is AdamW with a learning rate of 0.0001 and an effective batch size of 16. The [adapter repository](https://huggingface.co/AlexonDmz/nemotron-dad-jokes/tree/main) includes the OpenMDW 1.1 license and model attribution.
 
 ### Results
 
@@ -24,7 +36,7 @@ The adapter also produced weak answers such as “In a ant-room” for “Where 
 
 ### Reproduce the experiment
 
-1. Start a fresh session with an L4 or A100. The notebook requires native BF16 support. Enter the current compute unit rate and a planning budget. Start with 20 units out of 200.
+1. Start a fresh session with an L4 or A100. The notebook requires native BF16 support. Enter the current compute unit rate and a planning budget.
 2. Run through cell 9. The first 10 updates estimate the cost of 512 updates. The estimate excludes startup before cell 2 and idle time after the report. It cannot stop Colab billing.
 3. Continue in cell 10 if the estimate fits. The notebook keeps the adapter with the lowest validation loss at the scheduled checks.
 4. Rate eight pairs in cells 11 and 12. Download the ZIP and disconnect the runtime. Load the adapter with the same NVIDIA model and chat template.
@@ -43,7 +55,7 @@ I gave SmolLM2 a joke setup and trained it to predict the punchline. The adapted
 
 The familiar pun is “two-tired.” Neither model found it.
 
-## Experiment
+### SmolLM2 results
 
 | Measure | Base | Merged LoRA |
 |---|---:|---:|
@@ -56,7 +68,7 @@ The test set contains 96 examples. The score is mean cross-entropy in natural lo
 
 The five prompts in the comparison are illustrative. Familiar jokes may occur in pretraining or in similar forms in the training data. For a stronger evaluation, collect new setups and ask reviewers to rate anonymous pairs for relevance, wordplay, and repetition. Randomize the answer order.
 
-## Follow the pipeline
+### SmolLM2 pipeline
 
 1. **Prepare the data.** [train.py](train.py) downloads [shuttie/dadjokes](https://huggingface.co/datasets/shuttie/dadjokes), derived from Oktay Ozturk’s Reddit Dad Jokes. It samples the test split first. It excludes normalized matches for either setup or answer when it selects 512 training pairs. The question filter limits the range of jokes. Reddit content can be offensive.
 2. **Inspect tokenization.** [model.py](model.py) uses the chat template from [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct). The input limit for training is 64 tokens including the answer. The label mask excludes the prompt and padding. Otherwise, prompt tokens could dominate the score.
@@ -64,7 +76,7 @@ The five prompts in the comparison are illustrative. Familiar jokes may occur in
 4. **Evaluate.** [compare.py](compare.py) loads the saved adapter and merges it into the base model. Both models use greedy decoding with a limit of 32 new tokens. The same test examples and masks apply to both.
 5. **Serve.** [app.py](app.py) merges once at startup and uses a key and value cache during generation. The API accepts one setup per request and processes one generation at a time.
 
-## Run locally
+### Run the SmolLM2 API locally
 
 Use Python 3.11. The first run downloads public files from Hugging Face. No token is required. The scripts select CUDA, Apple MPS, or CPU in that order.
 

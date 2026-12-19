@@ -1,0 +1,5 @@
+torch>=2.8
+transformers==5.27.1
+accelerate==1.16.0
+peft==0.22.0
+spaces==0.52.1
