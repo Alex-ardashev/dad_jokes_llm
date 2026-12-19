@@ -1,6 +1,21 @@
 # Can a small language model learn to finish a dad joke?
 
-[Open the tutorial in Google Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb) · [Inspect all five comparisons](results.json)
+[Open QLoRA in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/train.ipynb) · [Read the notebook](train.ipynb)
+
+## Qwen2.5-7B experiment
+
+The GPU notebook trains [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) with [4-bit QLoRA](https://huggingface.co/docs/peft/developer_guides/quantization). It uses 8,192 training jokes, 128 validation jokes and 128 test jokes. The Qwen results are pending.
+
+1. Select an L4 GPU if available. Enter the current compute unit rate and a planning budget. Start with 20 units out of 200.
+2. Run through cell 9. The first 10 updates estimate the cost of 512 updates. The estimate excludes startup before cell 2 and idle time after the report. It cannot stop Colab billing.
+3. Continue in cell 10 if the estimate fits. The notebook keeps the adapter with the lowest validation loss at the scheduled checks.
+4. Rate eight pairs in cells 11 and 12. Download the ZIP and disconnect the runtime. Load the adapter with the same Qwen model and chat template.
+
+Compare Qwen against its own baseline. The starter uses a different tokenizer and test sample. Its loss values are not directly comparable.
+
+## SmolLM2 starter and local API
+
+[Open the starter in Colab](https://colab.research.google.com/github/Alex-ardashev/dad_jokes_llm/blob/main/starter.ipynb) · [Inspect all five comparisons](results.json)
 
 I gave SmolLM2 a joke setup and trained it to predict the punchline. The adapted model learned to give shorter answers. Its wordplay still needs work.
 
@@ -50,7 +65,7 @@ Open [the local API](http://127.0.0.1:8765/docs) and select **GET /joke**. Or us
 curl -G --data-urlencode 'setup=Why did the bicycle fall over?' http://127.0.0.1:8765/joke
 ```
 
-Stop the server with Ctrl+C. To reproduce the experiment, run the commands below in the same environment. Training replaces the local adapter files. The notebook saves a separate copy in `my_adapter/`.
+Stop the server with Ctrl+C. To reproduce the experiment, run the commands below in the same environment. Training replaces the local adapter files. The starter notebook saves a separate copy in `my_adapter/`.
 
 ```sh
 python train.py
